@@ -8,6 +8,7 @@ global using Microsoft.AspNetCore.RateLimiting;
 global using Microsoft.AspNetCore.WebUtilities;
 global using Microsoft.EntityFrameworkCore;
 global using Microsoft.Extensions.Options;
+global using Microsoft.EntityFrameworkCore.Metadata.Builders;
 global using System.ComponentModel.DataAnnotations;
 global using System.Text;
 global using Codify.Api.Abstractions;
