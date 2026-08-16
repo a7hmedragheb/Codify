@@ -3,8 +3,6 @@ using System.Reflection;
 using System.Security.Claims;
 
 namespace Codify.Api.Persistence;
-
-
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options, IHttpContextAccessor httpContextAccessor) :
 	IdentityDbContext<ApplicationUser, ApplicationRole, string>(options)
 {
@@ -12,6 +10,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 	public DbSet<Curriculum> Curriculums { get; set; }
 	public DbSet<Unit> Units { get; set; }
 	public DbSet<Lesson> Lessons { get; set; }
+	public DbSet<LessonMaterial> LessonMaterials { get; set; }
+
 
 	private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
 	protected override void OnModelCreating(ModelBuilder modelBuilder)

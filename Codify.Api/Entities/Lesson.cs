@@ -9,4 +9,5 @@ public class Lesson
 	public Unit Unit { get; set; } = default!;
 	public string? VideoUrl { get; set; }
 	public string? VideoPublicId { get; set; }
+	public ICollection<LessonMaterial> Materials { get; set; } = [];
 }
