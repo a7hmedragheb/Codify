@@ -1,0 +1,14 @@
+﻿namespace Codify.Api.Entities;
+
+public class Lesson
+{
+	public Guid Id { get; set; } = Guid.CreateVersion7();
+
+	public string Name { get; set; } = default!;
+
+	public int Order { get; set; }
+
+	public Guid UnitId { get; set; }
+
+	public Unit Unit { get; set; } = default!;
+}
