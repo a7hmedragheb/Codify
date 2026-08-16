@@ -28,7 +28,9 @@ public static class DependencyInjection
 		var ConnectionString = configuration.GetConnectionString("DefaultConnection") ??
 			throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 
-		services.AddDbContext<ApplicationDbContext>(options =>
+        services.AddHttpContextAccessor();
+
+        services.AddDbContext<ApplicationDbContext>(options =>
 			options.UseSqlServer(ConnectionString));
 
 
