@@ -1,0 +1,6 @@
+﻿namespace Codify.Api.Settings;
+public class AppSettings
+{
+	[Required]
+	public string FrontendBaseUrl { get; set; } = string.Empty;
+}

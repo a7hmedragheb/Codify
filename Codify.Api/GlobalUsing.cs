@@ -1,0 +1,27 @@
+﻿global using FluentValidation;
+global using Hangfire;
+global using Mapster;
+global using Microsoft.AspNetCore.Identity;
+global using Microsoft.AspNetCore.Identity.UI.Services;
+global using Microsoft.AspNetCore.Mvc;
+global using Microsoft.AspNetCore.RateLimiting;
+global using Microsoft.AspNetCore.WebUtilities;
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.Extensions.Options;
+global using System.ComponentModel.DataAnnotations;
+global using System.Text;
+global using Codify.Api.Abstractions;
+global using Codify.Api.Abstractions.Consts;
+global using Codify.Api.Authentication;
+global using Codify.Api.Contracts.Auth;
+global using Codify.Api.Contracts.Users;
+global using Codify.Api.Entities;
+global using Codify.Api.Enums;
+global using Codify.Api.Errors;
+global using Codify.Api.Extensions;
+global using Codify.Api.Helpers;
+global using Codify.Api.Jobs;
+global using Codify.Api.Persistence;
+global using Codify.Api.Services;
+global using Codify.Api.Settings;
+
