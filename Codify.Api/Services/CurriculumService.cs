@@ -1,6 +1,4 @@
 using Codify.Api.Contracts.Curriculums;
-using Codify.Api.Entities;
-using Codify.Api.Errors;
 
 namespace Codify.Api.Services;
 

@@ -40,6 +40,7 @@ public static class DependencyInjection
 		services.AddScoped<IGoogleAuthService, GoogleAuthService>();
 		services.AddScoped<IImageService, ImageService>();
 		services.AddScoped<IRoleService, RoleService>();
+		services.AddScoped<ICurriculumService, CurriculumService>();
 
 		services
 			.AddMapsterConfig()
