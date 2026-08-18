@@ -1,4 +1,7 @@
-﻿namespace Codify.Api.Mapping;
+﻿using Codify.Api.Contracts.Lessons;
+using Codify.Api.Contracts.Units;
+
+namespace Codify.Api.Mapping;
 
 public class MappingConfigurations : IRegister
 {
@@ -13,5 +16,13 @@ public class MappingConfigurations : IRegister
 
 		config.NewConfig<CreateUserRequest, ApplicationUser>()
 			.Map(dest => dest.UserName, src => src.Email);
+
+		config.NewConfig<Lesson, UnitLessonResponse>()
+			.Map(dest => dest.HasVideo, src => src.VideoUrl != null)
+			.Map(dest => dest.MaterialsCount, src => src.Materials.Count);
+
+		config.NewConfig<Lesson, LessonSummaryResponse>()
+			.Map(dest => dest.HasVideo, src => src.VideoUrl != null)
+			.Map(dest => dest.MaterialsCount, src => src.Materials.Count);
 	}
 }
