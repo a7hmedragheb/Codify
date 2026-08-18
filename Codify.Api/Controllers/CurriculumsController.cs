@@ -1,5 +1,7 @@
 using Codify.Api.Contracts.Curriculums;
+using Codify.Api.Services;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Codify.Api.Controllers;
 

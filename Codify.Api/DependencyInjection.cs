@@ -34,20 +34,23 @@ public static class DependencyInjection
 			options.UseSqlServer(ConnectionString));
 
 
-		services.AddScoped<IAuthService, AuthService>();
-		services.AddScoped<IUserService, UserService>();
-		services.AddScoped<IEmailSender, EmailService>();
-		services.AddScoped<IGoogleAuthService, GoogleAuthService>();
-		services.AddScoped<IImageService, ImageService>();
-		services.AddScoped<IRoleService, RoleService>();
-		services.AddScoped<IVideoService, VideoService>();
-		services.AddScoped<IMaterialService, MaterialService>();
-		services.AddScoped<ICurriculumService, CurriculumService>();
-		services.AddScoped<IUnitService, UnitService>();
-		services.AddScoped<ILessonService, LessonService>();
+        services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IUserService, UserService>();
+        services.AddScoped<IEmailSender, EmailService>();
+        services.AddScoped<IGoogleAuthService, GoogleAuthService>();
+        services.AddScoped<IImageService, ImageService>();
+        services.AddScoped<IRoleService, RoleService>();
+        services.AddScoped<IVideoService, VideoService>();
+        services.AddScoped<IMaterialService, MaterialService>();
+        services.AddScoped<ICurriculumService, CurriculumService>();
+        services.AddScoped<IUnitService, UnitService>();
+        services.AddScoped<ILessonService, LessonService>();
+        services.AddScoped<IAssessmentService, AssessmentService>();
+        services.AddScoped<IQuestionService, QuestionService>();
+        services.AddScoped<IAssessmentAttemptService, AssessmentAttemptService>();
 
 
-		services
+        services
 			.AddMapsterConfig()
 			.AddFluentValidationConfig()
 			.AddAuthConfig(configuration)

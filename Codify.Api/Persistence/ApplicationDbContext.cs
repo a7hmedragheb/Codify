@@ -11,9 +11,15 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 	public DbSet<Unit> Units { get; set; }
 	public DbSet<Lesson> Lessons { get; set; }
 	public DbSet<LessonMaterial> LessonMaterials { get; set; }
+    public DbSet<Assessment> Assessments { get; set; }
+    public DbSet<Question> Questions { get; set; }
+    public DbSet<QuestionAnswer> QuestionAnswers { get; set; }
+    public DbSet<AssessmentUnit> AssessmentUnits { get; set; }
+    public DbSet<AssessmentAttempt> AssessmentAttempts { get; set; }
+    public DbSet<AssessmentAttemptAnswer> AssessmentAttemptAnswers { get; set; }
 
 
-	private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
+    private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
 		modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
@@ -23,7 +29,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 		.SelectMany(t => t.GetForeignKeys())
 		.Where(fk => fk.DeleteBehavior == DeleteBehavior.Cascade && !fk.IsOwnership);
 
-		foreach (var fk in cascadeFKs)
+		foreach (var fk in cascadeFKs) 
 			fk.DeleteBehavior = DeleteBehavior.Restrict;
 
 		base.OnModelCreating(modelBuilder);

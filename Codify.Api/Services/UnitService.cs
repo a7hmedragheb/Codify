@@ -1,6 +1,9 @@
 using Codify.Api.Contracts.Units;
+using Codify.Api.Entities;
+using Codify.Api.Errors;
 
 namespace Codify.Api.Services;
+
 public class UnitService : IUnitService
 {
 	private readonly ApplicationDbContext _context;

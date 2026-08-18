@@ -1,7 +1,9 @@
 using Codify.Api.Contracts.Lessons;
 using Codify.Api.Contracts.LessonMaterials;
 using Codify.Api.Contracts.LessonVideos;
+using Codify.Api.Services;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Codify.Api.Controllers;
 
