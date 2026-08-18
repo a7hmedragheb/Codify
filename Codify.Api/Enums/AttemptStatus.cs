@@ -1,4 +1,4 @@
-namespace Codify.Api.Entities;
+namespace Codify.Api.Enums;
 
 public enum AttemptStatus
 {
