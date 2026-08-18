@@ -92,6 +92,19 @@ public class UnitService : IUnitService
 		if (unit.Lessons.Count > 0)
 			return Result.Failure(UnitErrors.HasLessons);
 
+		// Same reasoning as LessonService.DeleteAsync: Assessment.UnitId and
+		// AssessmentUnit.UnitId are both Restrict deletes, so check for them
+		// explicitly rather than letting a raw FK-violation exception surface.
+		var hasExam = await _context.Assessments.AnyAsync(a => a.UnitId == id, cancellationToken);
+
+		if (hasExam)
+			return Result.Failure(UnitErrors.HasExam);
+
+		var usedInComprehensiveExam = await _context.AssessmentUnits.AnyAsync(au => au.UnitId == id, cancellationToken);
+
+		if (usedInComprehensiveExam)
+			return Result.Failure(UnitErrors.UsedInComprehensiveExam);
+
 		var curriculumId = unit.CurriculumId;
 
 		_context.Units.Remove(unit);

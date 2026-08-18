@@ -102,6 +102,14 @@ public class LessonService : ILessonService
 				.SingleOrDefaultAsync(l => l.Id == id, cancellationToken) is not { } lesson)
 			return Result.Failure(LessonErrors.LessonNotFound);
 
+		// The Assessment.LessonId -> Lesson FK is a Restrict delete, so this
+		// would otherwise surface as a raw DB FK-violation exception instead
+		// of a clean business error.
+		var hasQuiz = await _context.Assessments.AnyAsync(a => a.LessonId == id, cancellationToken);
+
+		if (hasQuiz)
+			return Result.Failure(LessonErrors.HasQuiz);
+
 		if (!string.IsNullOrEmpty(lesson.VideoPublicId))
 		{
 			try

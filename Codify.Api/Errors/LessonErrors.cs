@@ -16,4 +16,7 @@ public record LessonErrors
 
 	public static readonly Error InvalidVideoFile =
 		new("Lesson.InvalidVideoFile", "The uploaded file is not a valid video", StatusCodes.Status400BadRequest);
+
+	public static readonly Error HasQuiz =
+		new("Lesson.HasQuiz", "Cannot delete a lesson that has a quiz. Delete the quiz first", StatusCodes.Status409Conflict);
 }

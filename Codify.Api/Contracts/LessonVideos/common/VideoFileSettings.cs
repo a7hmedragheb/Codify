@@ -2,7 +2,7 @@ namespace Codify.Api.Contracts.LessonVideos.common;
 
 public static class VideoFileSettings
 {
-	public const int MaxFileSizeInMB = 500;
+	public const int MaxFileSizeInMB = 1024;
 	public const long MaxFileSizeInBytes = MaxFileSizeInMB * 1024L * 1024L;
 
 	public static readonly string[] AllowedContentTypes =
