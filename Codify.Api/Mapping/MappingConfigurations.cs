@@ -1,4 +1,5 @@
-﻿using Codify.Api.Contracts.Lessons;
+﻿using Codify.Api.Contracts.Assessments;
+using Codify.Api.Contracts.Lessons;
 using Codify.Api.Contracts.Units;
 
 namespace Codify.Api.Mapping;
@@ -24,5 +25,11 @@ public class MappingConfigurations : IRegister
 		config.NewConfig<Lesson, LessonSummaryResponse>()
 			.Map(dest => dest.HasVideo, src => src.VideoUrl != null)
 			.Map(dest => dest.MaterialsCount, src => src.Materials.Count);
-	}
+
+        config.NewConfig<Assessment, AssessmentResponse>()
+            .Map(dest => dest.UnitIds, src => src.AssessmentUnits.Select(au => au.UnitId));
+
+        config.NewConfig<Assessment, AssessmentSummaryResponse>()
+            .Map(dest => dest.QuestionsCount, src => src.Questions.Count);
+    }
 }
