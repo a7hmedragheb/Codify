@@ -55,6 +55,7 @@ public class JwtProvider : IJwtProvider
 				ValidateIssuerSigningKey = true,
 				ValidateIssuer = false,
 				ValidateAudience = false,
+				ValidateLifetime = false,
 				ClockSkew = TimeSpan.Zero
 			}, out SecurityToken validatedToken);
 
