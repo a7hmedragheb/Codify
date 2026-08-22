@@ -31,7 +31,7 @@ public class MaterialService(IOptions<CloudinarySettings> cloudinarySettings) : 
 			Overwrite = false
 		};
 
-		var uploadResult = await _cloudinary.UploadAsync((ImageUploadParams)uploadParams, cancellationToken);
+		var uploadResult = await _cloudinary.UploadAsync(uploadParams, cancellationToken);
 
 		if (uploadResult.Error is not null)
 			throw new InvalidOperationException($"Cloudinary file upload failed: {uploadResult.Error.Message}");

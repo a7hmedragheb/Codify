@@ -17,7 +17,7 @@ public class UnitService : IUnitService
 		await _context.Units
 			.Where(u => u.CurriculumId == curriculumId)
 			.OrderBy(u => u.Order)
-			.Select(u => new UnitSummaryResponse(u.Id, u.Name, u.Order, u.CurriculumId, u.Lessons.Count))
+			.Select(u => new UnitSummaryResponse(u.Id, u.Name, u.Order, u.Price, u.CurriculumId, u.Lessons.Count))
 			.ToListAsync(cancellationToken);
 
 	public async Task<Result<UnitResponse>> GetAsync(Guid id, CancellationToken cancellationToken = default)
@@ -52,13 +52,14 @@ public class UnitService : IUnitService
 		{
 			CurriculumId = request.CurriculumId,
 			Name = name,
-			Order = request.Order
+			Order = request.Order,
+			Price = request.Price
 		};
 
 		await _context.Units.AddAsync(unit, cancellationToken);
 		await _context.SaveChangesAsync(cancellationToken);
 
-		return Result.Success(new UnitResponse(unit.Id, unit.Name, unit.Order, unit.CurriculumId, []));
+		return Result.Success(new UnitResponse(unit.Id, unit.Name, unit.Order, unit.Price, unit.CurriculumId, []));
 	}
 
 	public async Task<Result> UpdateAsync(Guid id, UpdateUnitRequest request, CancellationToken cancellationToken = default)
@@ -76,6 +77,7 @@ public class UnitService : IUnitService
 
 		unit.Name = name;
 		unit.Order = request.Order;
+		unit.Price = request.Price;
 
 		await _context.SaveChangesAsync(cancellationToken);
 
@@ -104,6 +106,14 @@ public class UnitService : IUnitService
 
 		if (usedInComprehensiveExam)
 			return Result.Failure(UnitErrors.UsedInComprehensiveExam);
+
+		// Access history (granted OR revoked rows) must never be silently
+		// destroyed - StudentUnitAccess.UnitId is a Restrict delete anyway,
+		// so this is the clean-error version of that same rule.
+		var hasAccessHistory = await _context.StudentUnitAccesses.AnyAsync(a => a.UnitId == id, cancellationToken);
+
+		if (hasAccessHistory)
+			return Result.Failure(UnitErrors.HasAccessHistory);
 
 		var curriculumId = unit.CurriculumId;
 
