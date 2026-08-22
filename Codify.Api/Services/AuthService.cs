@@ -408,7 +408,7 @@ public class AuthService : IAuthService
 		string identityToken;
 		try
 		{
-			var tokenBytes = WebEncoders.Base64UrlDecode(resetEntry.IdentityToken);
+			var tokenBytes = WebEncoders.Base64UrlDecode(resetEntry.IdentityToken!);
 			identityToken = Encoding.UTF8.GetString(tokenBytes);
 		}
 		catch

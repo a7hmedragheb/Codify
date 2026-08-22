@@ -1,4 +1,4 @@
-namespace Codify.Api.Enums;
+namespace Codify.Api.Entities;
 
 public enum AssessmentType
 {
