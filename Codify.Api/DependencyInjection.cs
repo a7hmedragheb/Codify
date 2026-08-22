@@ -48,6 +48,7 @@ public static class DependencyInjection
         services.AddScoped<IAssessmentService, AssessmentService>();
         services.AddScoped<IQuestionService, QuestionService>();
         services.AddScoped<IAssessmentAttemptService, AssessmentAttemptService>();
+        services.AddScoped<IUnitAccessService, UnitAccessService>();
 
 
         services
