@@ -19,4 +19,7 @@ public record UnitErrors
 
 	public static readonly Error UsedInComprehensiveExam =
 		new("Unit.UsedInComprehensiveExam", "Cannot delete a unit that is included in one or more comprehensive exams. Remove it from those exams first", StatusCodes.Status409Conflict);
+
+	public static readonly Error HasAccessHistory =
+		new("Unit.HasAccessHistory", "Cannot delete a unit that has student access history", StatusCodes.Status409Conflict);
 }

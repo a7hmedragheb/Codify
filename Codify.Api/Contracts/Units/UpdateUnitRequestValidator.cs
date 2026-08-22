@@ -10,5 +10,8 @@ public class UpdateUnitRequestValidator : AbstractValidator<UpdateUnitRequest>
 
 		RuleFor(x => x.Order)
 			.GreaterThan(0);
+
+		RuleFor(x => x.Price)
+			.GreaterThanOrEqualTo(0);
 	}
 }

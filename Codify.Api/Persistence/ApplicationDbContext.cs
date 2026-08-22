@@ -9,6 +9,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 	public DbSet<VerificationCode> VerificationCodes { get; set; }
 	public DbSet<Curriculum> Curriculums { get; set; }
 	public DbSet<Unit> Units { get; set; }
+    public DbSet<StudentUnitAccess> StudentUnitAccesses { get; set; }
 	public DbSet<Lesson> Lessons { get; set; }
 	public DbSet<LessonMaterial> LessonMaterials { get; set; }
     public DbSet<Assessment> Assessments { get; set; }
