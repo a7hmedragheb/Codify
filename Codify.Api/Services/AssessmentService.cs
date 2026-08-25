@@ -211,16 +211,13 @@ public class AssessmentService : IAssessmentService
 
 	public async Task<Result> DeleteAsync(Guid id, CancellationToken cancellationToken = default)
 	{
-		if (await _context.Assessments
-				.Include(a => a.Attempts)
-				.SingleOrDefaultAsync(a => a.Id == id, cancellationToken) is not { } assessment)
+		if (await _context.Assessments.SingleOrDefaultAsync(a => a.Id == id, cancellationToken) is not { } assessment)
 			return Result.Failure(AssessmentErrors.AssessmentNotFound);
 
-		// Historical student results must never be silently destroyed -
-		// unpublishing is the safe alternative once attempts exist.
-		if (assessment.Attempts.Count > 0)
-			return Result.Failure(AssessmentErrors.CannotDeleteWithAttempts);
-
+		// Deleting an assessment now deletes with it: Questions/Answers,
+		// AssessmentUnits, and every student Attempt + AttemptAnswer -
+		// AssessmentAttemptConfiguration configures Assessment -> Attempt
+		// as Cascade specifically so this works without a manual check here.
 		_context.Assessments.Remove(assessment);
 		await _context.SaveChangesAsync(cancellationToken);
 

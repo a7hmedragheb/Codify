@@ -1,4 +1,5 @@
-﻿using Codify.Api.Contracts.Assessments;
+﻿using Codify.Api.Contracts.AssessmentAttempts;
+using Codify.Api.Contracts.Assessments;
 using Codify.Api.Contracts.Lessons;
 using Codify.Api.Contracts.Units;
 
@@ -31,5 +32,9 @@ public class MappingConfigurations : IRegister
 
         config.NewConfig<Assessment, AssessmentSummaryResponse>()
             .Map(dest => dest.QuestionsCount, src => src.Questions.Count);
+
+        config.NewConfig<AssessmentAttempt, AttemptHistoryResponse>()
+            .Map(dest => dest.AttemptId, src => src.Id);
+
     }
 }

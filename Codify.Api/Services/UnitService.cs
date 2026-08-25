@@ -13,33 +13,12 @@ public class UnitService : IUnitService
 		_context = context;
 	}
 
-	public async Task<Result<IEnumerable<UnitSummaryResponse>>> GetByCurriculumAsync(Guid curriculumId, CancellationToken cancellationToken = default)
-	{
-        var curriculumExists = await _context.Curriculums
-    .AnyAsync(c => c.Id == curriculumId, cancellationToken);
-
-        if (!curriculumExists)
-            return Result.Failure<IEnumerable<UnitSummaryResponse>>(
-                CurriculumErrors.CurriculumNotFound);
-
-        var units = await _context.Units
-            .Where(u => u.CurriculumId == curriculumId)
-            .OrderBy(u => u.Order)
-            .Select(u => new UnitSummaryResponse(
-                u.Id,
-                u.Name,
-                u.Order,
-                u.Price,
-                u.CurriculumId,
-                u.Lessons.Count))
-            .ToListAsync(cancellationToken);
-
-        if (units.Count == 0)
-            return Result.Failure<IEnumerable<UnitSummaryResponse>>(
-                UnitErrors.UnitNotFound);
-
-        return Result.Success(units.AsEnumerable());
-    }
+	public async Task<IEnumerable<UnitSummaryResponse>> GetByCurriculumAsync(Guid curriculumId, CancellationToken cancellationToken = default) =>
+		await _context.Units
+			.Where(u => u.CurriculumId == curriculumId)
+			.OrderBy(u => u.Order)
+			.Select(u => new UnitSummaryResponse(u.Id, u.Name, u.Order, u.Price, u.CurriculumId, u.Lessons.Count))
+			.ToListAsync(cancellationToken);
 
 	public async Task<Result<UnitResponse>> GetAsync(Guid id, CancellationToken cancellationToken = default)
 	{
