@@ -20,10 +20,10 @@ public class UnitsController : ControllerBase
 	[HttpGet("by-curriculum/{curriculumId}")]
 	public async Task<IActionResult> GetByCurriculum([FromRoute] Guid curriculumId, CancellationToken cancellationToken)
 	{
-		var result = await _unitService.GetByCurriculumAsync(curriculumId, cancellationToken);
+		var units = await _unitService.GetByCurriculumAsync(curriculumId, cancellationToken);
 
-        return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
-    }
+		return Ok(units);
+	}
 
 	[HttpGet("{id}")]
 	public async Task<IActionResult> Get([FromRoute] Guid id, CancellationToken cancellationToken)
