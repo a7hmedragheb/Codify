@@ -26,7 +26,8 @@ public class LessonsController : ControllerBase
 	}
 
 	[HttpGet("by-unit/{unitId}")]
-	public async Task<IActionResult> GetByUnit([FromRoute] Guid unitId, CancellationToken cancellationToken)
+    
+    public async Task<IActionResult> GetByUnit([FromRoute] Guid unitId, CancellationToken cancellationToken)
 	{
 		if (!User.IsInRole(DefaultRoles.Admin.Name))
 		{

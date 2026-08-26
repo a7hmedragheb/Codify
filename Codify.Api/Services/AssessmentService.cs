@@ -210,21 +210,59 @@ public class AssessmentService : IAssessmentService
 	}
 
 	public async Task<Result> DeleteAsync(Guid id, CancellationToken cancellationToken = default)
-	{
-		if (await _context.Assessments.SingleOrDefaultAsync(a => a.Id == id, cancellationToken) is not { } assessment)
-			return Result.Failure(AssessmentErrors.AssessmentNotFound);
+    {
+        var assessment = await _context.Assessments
+            .FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
 
-		// Deleting an assessment now deletes with it: Questions/Answers,
-		// AssessmentUnits, and every student Attempt + AttemptAnswer -
-		// AssessmentAttemptConfiguration configures Assessment -> Attempt
-		// as Cascade specifically so this works without a manual check here.
-		_context.Assessments.Remove(assessment);
-		await _context.SaveChangesAsync(cancellationToken);
+        if (assessment is null)
+            return Result.Failure(AssessmentErrors.AssessmentNotFound);
 
-		return Result.Success();
-	}
+        var attempts = await _context.AssessmentAttempts
+            .Where(a => a.AssessmentId == id)
+            .ToListAsync(cancellationToken);
 
-	public async Task<Result> PublishAsync(Guid id, CancellationToken cancellationToken = default)
+        var attemptIds = attempts
+            .Select(a => a.Id)
+            .ToList();
+
+        if (attemptIds.Count > 0)
+        {
+            var attemptAnswers = await _context.AssessmentAttemptAnswers
+                .Where(a => attemptIds.Contains(a.AttemptId))
+                .ToListAsync(cancellationToken);
+
+            _context.AssessmentAttemptAnswers.RemoveRange(attemptAnswers);
+
+            _context.AssessmentAttempts.RemoveRange(attempts);
+        }
+
+        var questions = await _context.Questions
+            .Where(q => q.AssessmentId == id)
+            .ToListAsync(cancellationToken);
+
+        var questionIds = questions
+            .Select(q => q.Id)
+            .ToList();
+
+        if (questionIds.Count > 0)
+        {
+            var questionAnswers = await _context.QuestionAnswers
+                .Where(a => questionIds.Contains(a.QuestionId))
+                .ToListAsync(cancellationToken);
+
+            _context.QuestionAnswers.RemoveRange(questionAnswers);
+
+            _context.Questions.RemoveRange(questions);
+        }
+
+        _context.Assessments.Remove(assessment);
+
+        await _context.SaveChangesAsync(cancellationToken);
+
+        return Result.Success();
+    }
+
+    public async Task<Result> PublishAsync(Guid id, CancellationToken cancellationToken = default)
 	{
 		var assessment = await _context.Assessments
 			.Include(a => a.Questions)
