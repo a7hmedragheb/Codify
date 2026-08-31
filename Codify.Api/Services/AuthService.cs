@@ -1,6 +1,4 @@
-﻿using Codify.Api.Entities;
-using Codify.Api.Persistence.EntitiesConfigurations;
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 
 namespace Codify.Api.Services;
 public class AuthService : IAuthService
@@ -12,7 +10,6 @@ public class AuthService : IAuthService
 	private readonly ILogger<AuthService> _logger;
 	private readonly IEmailSender _emailSender;
 	private readonly IGoogleAuthService _googleAuthService;
-	private readonly AppSettings _appSettings;
 
 
 	private readonly int _refreshTokenExpiryDays = 14;
@@ -22,8 +19,7 @@ public class AuthService : IAuthService
 			IJwtProvider jwtProvider,
 			ILogger<AuthService> logger,
 			IEmailSender emailSender,
-			IGoogleAuthService googleAuthService,
-			IOptions<AppSettings> appSettings)
+			IGoogleAuthService googleAuthService)
 	{
 		_context = context;
 		_userManager = userManager;
@@ -32,7 +28,6 @@ public class AuthService : IAuthService
 		_logger = logger;
 		_emailSender = emailSender;
 		_googleAuthService = googleAuthService;
-		_appSettings = appSettings.Value;
 	}
 
 	public async Task<Result<AuthResult>> GetTokenAsync(string email, string password, CancellationToken cancellationToken = default)
@@ -180,17 +175,17 @@ public class AuthService : IAuthService
 		return Result.Success();
 	}
 
-	public async Task<Result> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken = default)
+	public async Task<Result<RegisterResponse>> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken = default)
 	{
 		var emailIsExists = await _userManager.Users.AnyAsync(x => x.Email == request.Email, cancellationToken);
 
 		if (emailIsExists)
-			return Result.Failure(UserErrors.DuplicatedEmail);
+			return Result.Failure<RegisterResponse>(UserErrors.DuplicatedEmail);
 
 		var phoneNumberIsExists = await _userManager.Users.AnyAsync(x => x.PhoneNumber == request.PhoneNumber, cancellationToken);
 
 		if (phoneNumberIsExists)
-			return Result.Failure(UserErrors.DuplicatedPhoneNumber);
+			return Result.Failure<RegisterResponse>(UserErrors.DuplicatedPhoneNumber);
 
 		var user = request.Adapt<ApplicationUser>();
 
@@ -205,12 +200,14 @@ public class AuthService : IAuthService
 		if (!result.Succeeded)
 		{
 			var error = result.Errors.First();
-			return Result.Failure(new Error(error.Code, error.Description, StatusCodes.Status400BadRequest));
+			return Result.Failure<RegisterResponse>(new Error(error.Code, error.Description, StatusCodes.Status400BadRequest));
 		}
 
 		await SendConfirmationEmailAsync(user);
 
-		return Result.Success();
+		var response = new RegisterResponse(user.Id);
+
+		return Result.Success(response);
 	}
 
 	public async Task<Result> ConfirmEmailAsync(ConfirmEmailRequest request)
@@ -237,7 +234,7 @@ public class AuthService : IAuthService
 			var error = roleResult.Errors.First();
 
 			return Result.Failure(new Error(error.Code, error.Description, StatusCodes.Status400BadRequest));
-			}
+		}
 
 		await _context.SaveChangesAsync();
 
