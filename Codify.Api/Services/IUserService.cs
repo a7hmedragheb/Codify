@@ -1,4 +1,7 @@
-﻿namespace Codify.Api.Services;
+﻿using Codify.Api.Contracts.Common;
+using Codify.Api.Contracts.Students;
+
+namespace Codify.Api.Services;
 
 public interface IUserService
 {
@@ -9,7 +12,10 @@ public interface IUserService
 	Task<Result> ToggleStatusAsync(string id);
 	Task<Result> Unlock(string id);
 
-	Task<Result<UserProfileResponse>> GetProfileAsync(string userId);
+    Task<PagedResponse<StudentResponse>> GetStudentsAsync(StudentsQueryRequest request, CancellationToken cancellationToken = default);
+    Task<Result<StudentResponse>> GetStudentByCodeAsync(int studentCode, CancellationToken cancellationToken = default);
+
+    Task<Result<UserProfileResponse>> GetProfileAsync(string userId);
 	Task<Result> UpdateProfileAsync(string userId, UpdateProfileRequest request);
 	//Task<Result> UpdateAvatarAsync(string userId, IFormFile avatar, CancellationToken cancellationToken = default);
 	Task<Result> ChangePasswordAsync(string userId, ChangePasswordRequest request);

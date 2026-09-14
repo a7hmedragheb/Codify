@@ -275,4 +275,40 @@ public class AssessmentAttemptService : IAssessmentAttemptService
 
 		return Result.Success<IEnumerable<AdminAttemptResponse>>(attempts);
 	}
+
+	// NEW: answers Backend Requirements item #4 - "provide a real source for
+	// Student Progress, or confirm Quiz Attempts is the source of truth".
+	// This is that confirmation: progress is computed live from
+	// AssessmentAttempt rows, nothing is separately tracked.
+	public async Task<Result<StudentProgressResponse>> GetStudentProgressAsync(int studentCode, CancellationToken cancellationToken = default)
+	{
+		var student = await _context.Users.SingleOrDefaultAsync(u => u.Code == studentCode, cancellationToken);
+
+		if (student is null)
+			return Result.Failure<StudentProgressResponse>(StudentUnitAccessErrors.StudentNotFound);
+
+		var attempts = await _context.AssessmentAttempts
+			.Include(a => a.Assessment)
+			.Where(a => a.UserId == student.Id && a.Status != AttemptStatus.InProgress)
+			.ToListAsync(cancellationToken);
+
+		var totalAttempts = attempts.Count;
+		var passedAttempts = attempts.Count(a => a.IsPassed);
+		var averagePercentage = totalAttempts > 0 ? Math.Round(attempts.Average(a => a.Percentage), 2) : 0;
+
+		var perAssessment = attempts
+			.GroupBy(a => a.Assessment)
+			.Select(g => new StudentProgressAssessmentResponse(
+				g.Key.Id,
+				g.Key.Title,
+				g.Key.Type,
+				g.Count(),
+				g.Max(a => (double?)a.Percentage),
+				g.Any(a => a.IsPassed)
+			))
+			.OrderBy(x => x.AssessmentTitle)
+			.ToList();
+
+		return Result.Success(new StudentProgressResponse(studentCode, totalAttempts, passedAttempts, averagePercentage, perAssessment));
+	}
 }
