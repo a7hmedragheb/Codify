@@ -1,4 +1,7 @@
-﻿namespace Codify.Api.Services;
+﻿using Codify.Api.Contracts.Common;
+using Codify.Api.Contracts.Students;
+
+namespace Codify.Api.Services;
 public class UserService : IUserService
 {
 	private readonly UserManager<ApplicationUser> _userManager;
@@ -149,7 +152,63 @@ public class UserService : IUserService
 		return Result.Failure(new Error(error.Code, error.Description, StatusCodes.Status400BadRequest));
 	}
 
-	public async Task<Result> ToggleStatusAsync(string id)
+
+    public async Task<PagedResponse<StudentResponse>> GetStudentsAsync(StudentsQueryRequest request, CancellationToken cancellationToken = default)
+    {
+        var query = from u in _userManager.Users
+                    join ur in _context.UserRoles on u.Id equals ur.UserId
+                    join r in _context.Roles on ur.RoleId equals r.Id
+                    where r.Name == DefaultRoles.Member.Name
+                    select u;
+
+        query = query.Distinct();
+
+        if (!string.IsNullOrWhiteSpace(request.Search))
+        {
+            var search = request.Search.Trim();
+            var isCode = int.TryParse(search, out var searchCode);
+
+            query = query.Where(u =>
+                u.FirstName.Contains(search) ||
+                u.LastName.Contains(search) ||
+                (u.Email != null && u.Email.Contains(search)) ||
+                (isCode && u.Code == searchCode));
+        }
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var page = request.Page < 1 ? 1 : request.Page;
+        var pageSize = request.PageSize is < 1 or > 100 ? 20 : request.PageSize;
+
+        var items = await query
+            .OrderBy(u => u.FirstName).ThenBy(u => u.LastName)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ProjectToType<StudentResponse>()
+            .ToListAsync(cancellationToken);
+
+        var totalPages = totalCount == 0 ? 0 : (int)Math.Ceiling(totalCount / (double)pageSize);
+
+        return new PagedResponse<StudentResponse>(items, page, pageSize, totalCount, totalPages);
+    }
+
+    public async Task<Result<StudentResponse>> GetStudentByCodeAsync(int studentCode, CancellationToken cancellationToken = default)
+    {
+        var student = await (
+            from u in _userManager.Users
+            join ur in _context.UserRoles on u.Id equals ur.UserId
+            join r in _context.Roles on ur.RoleId equals r.Id
+            where r.Name == DefaultRoles.Member.Name && u.Code == studentCode
+            select u
+        ).SingleOrDefaultAsync(cancellationToken);
+
+        if (student is null)
+            return Result.Failure<StudentResponse>(StudentUnitAccessErrors.StudentNotFound);
+
+        return Result.Success(student.Adapt<StudentResponse>());
+    }
+
+    public async Task<Result> ToggleStatusAsync(string id)
 	{
 		if (await _userManager.FindByIdAsync(id) is not { } user)
 			return Result.Failure(UserErrors.UserNotFound);
